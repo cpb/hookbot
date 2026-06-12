@@ -1,0 +1,31 @@
+service: hookbot
+
+image: ghcr.io/cpb/hookbot
+
+servers:
+  web:
+    - <%= ENV["DEPLOY_HOST"] %>
+
+ssh:
+  proxy_command: >-
+    cloudflared access ssh --hostname ssh.cpb.ca
+    --service-token-id $CF_ACCESS_CLIENT_ID
+    --service-token-secret $CF_ACCESS_CLIENT_SECRET
+
+registry:
+  server: ghcr.io
+  username: cpb
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  secret:
+    - HOOKBOT_GITHUB_SECRET
+    - HOOKBOT_DISCORD_TOKEN
+
+volumes:
+  - /data/hookbot:/data
+
+proxy:
+  host: hooks.cpb.ca
+  app_port: 8080
